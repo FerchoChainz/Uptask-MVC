@@ -8,6 +8,10 @@
         id="add-task"
         >&#43Nueva Tarea</button>
     </div>
+
+    <ul id="listed-task" class="listed">
+
+    </ul>
 </div>
 
 <?php include_once __DIR__ . '/../dashboard/footer-dashboard.php' ?>

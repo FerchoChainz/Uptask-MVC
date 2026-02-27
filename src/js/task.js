@@ -1,11 +1,103 @@
+
 (function(){
+    
+    // get tasks
+    getTasks();
+    
+    let tasks = [];
+
     // show modal 'add task' button
     const newTaskBtn = document.querySelector('#add-task');
     newTaskBtn.addEventListener('click', showForm);
 
 
-    // Creating modal form
+    async function getTasks(){
 
+        try {
+        const id = getProject();
+        const url = `/api/tasks?url=${id}`
+        const response = await fetch(url);
+
+        const result = await response.json();
+
+        tasks = result.tasks 
+
+        showTasks();
+            
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    function showTasks(){
+
+        cleanTasks();
+
+        console.log(tasks);
+
+        if(tasks.length === 0){
+            const container = document.querySelector('#listed-task');
+            const noTasks = document.createElement('LI');
+
+            noTasks.textContent = 'No existen tareas aun';
+            noTasks.classList.add('no-tasks');
+
+
+            container.appendChild(noTasks);
+            return;
+        }
+
+
+        const status = { 
+            0: 'Pending',
+            1: 'Complete'
+        }
+
+        tasks.forEach(task => {
+
+            // create the container
+            const taskContainer = document.createElement('li');
+            taskContainer.dataset.taskId = task.id;
+            taskContainer.classList.add('task');
+
+            // get the names
+            const taskName = document.createElement('P');
+            taskName.textContent = task.name;
+
+            // create div with options
+            const divOptions = document.createElement('div');
+            divOptions.classList.add('options');
+
+            // buttons <COMPLETE> <PENDING>
+            const btnStatusTask = document.createElement('button');
+            btnStatusTask.classList.add('task-status');
+            btnStatusTask.classList.add(`${status[task.status].toLowerCase()}`);
+            btnStatusTask.dataset.taskStatus = task.status;
+            btnStatusTask.textContent = status[task.status];
+
+            // to delete tasks
+            const btnDeleteTasks = document.createElement('button');
+            btnDeleteTasks.classList.add('delete-task');
+            btnDeleteTasks.dataset.taskId = task.id;
+            btnDeleteTasks.textContent = 'Delete'
+
+            // Show in screen <ITEMS>
+            divOptions.appendChild(btnStatusTask);
+            divOptions.appendChild(btnDeleteTasks);
+
+            taskContainer.appendChild(taskName)
+            taskContainer.appendChild(divOptions)
+
+            // put in the HTML
+            const taskListed = document.querySelector('#listed-task');
+            taskListed.appendChild(taskContainer);
+
+
+            // console.log(taskContainer);
+        })
+    }
+
+    // Creating modal form
     function showForm(){
         const modal = document.createElement('DIV');
         modal.classList.add('modal');
@@ -54,7 +146,7 @@
             }
 
 
-            console.log(e.target);
+            // console.log(e.target);
         })
 
         document.querySelector('.dashboard').appendChild(modal);
@@ -127,6 +219,17 @@
                 const modal = document.querySelector('.modal');
                 modal.remove();
             }, 3000);
+
+            // add task object to the tasks global object
+            const taskObj = {
+                id: String(result.id),
+                projectId: result.projectId,
+                name: task,
+                status: "0"
+            }
+
+            tasks = [...tasks, taskObj];
+            showTasks();
           }
 
         } catch (error) {
@@ -145,4 +248,12 @@
         return project.url;
     }
 
+
+    function cleanTasks(){
+        const tasksList = document.querySelector('#listed-task')
+
+        while(tasksList.firstChild){
+            tasksList.removeChild(tasksList.firstChild);
+        }
+    }
 })();

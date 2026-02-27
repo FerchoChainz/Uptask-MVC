@@ -7,8 +7,30 @@ use Model\Task;
     class TaskController{
 
     public static function index(){
-        
+
+    session_start();
+
+        $projectId = $_GET['url'];
+
+        // if the url not exist, redirect to dashboard
+        if(!$projectId){
+            header('Location: /dashboard');
+        }
+
+        // consult the project by url/id
+        $project = Project::where('url', $projectId);
+
+        if(!$project || $project->ownerid !== $_SESSION['id']){
+            header('Location: /404');
+        }
+
+        // get only the tasks belongs to the project url
+        $tasks = Task::belongsTo('projectId',$project->id);
+
+        echo json_encode(['tasks' => $tasks]);
     }
+
+
     public static function create(){
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
 
@@ -37,7 +59,8 @@ use Model\Task;
             $response =[
                 'type' => 'succes',
                 'id' => $result['id'],
-                'message' => 'Tarea creada correctamente'
+                'message' => 'Tarea creada correctamente',
+                'projectId' => $project->id
             ];
             echo json_encode($response);
 
